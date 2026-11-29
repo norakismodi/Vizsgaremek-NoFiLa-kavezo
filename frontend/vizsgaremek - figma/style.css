@@ -1952,3 +1952,28 @@ body{
 @media(max-width:420px){.ikonok{gap:6px}.header{gap:10px}.logotext{font-size:21px}.logoikon{font-size:23px;margin-right:5px}}
 
 .ikonok { padding-right: 10px; box-sizing: border-box; }
+
+
+/* Rendelési előzmények */
+.rendeles-oldal { max-width: 960px; }
+.rendeles-lista { display: grid; gap: 20px; margin: 24px 0; }
+.rendeles-ures { max-width: 480px; margin: 24px auto; text-align: center; line-height: 1.6; }
+.rendeles-fej { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.rendeles-fej h2 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.rendeles-datum { color: #684A35; font-size: 14px; margin: 0; }
+.rendeles-statusz { display: inline-block; background: #E2EAD9; color: #31552D; padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+.rendeles-osszegzes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.rendeles-osszegzes p { margin: 0; overflow-wrap: anywhere; }
+.rendeles-reszletek { border-top: 1px solid #C9AC91; padding-top: 14px; }
+.rendeles-reszletek summary { cursor: pointer; font-weight: 700; color: #6B4226; }
+.rendeles-reszletek .penztar-termek { flex-wrap: wrap; }
+.rendeles-reszletek .osszesito-sor { gap: 12px; margin-top: 12px; }
+.rendeles-oldal #rendeles-ujra { max-width: 300px; margin: 14px 0; }
+@media(max-width: 480px) { .rendeles-osszegzes { grid-template-columns: 1fr; } .rendeles-fej h2 { font-size: 21px; } }
+
+/* Google-bejelentkezés */
+.google-fiok { margin-top: 22px; text-align: center; }
+.google-elvalaszto { display: flex; align-items: center; gap: 12px; color: #684A35; font-size: 14px; margin: 18px 0; }
+.google-elvalaszto::before, .google-elvalaszto::after { content: ""; height: 1px; flex: 1; background: #C9AC91; }
+#google-gomb { display: flex; justify-content: center; min-width: 0; }
+.google-fiok .fiok-demo { margin: 10px 0 0; }

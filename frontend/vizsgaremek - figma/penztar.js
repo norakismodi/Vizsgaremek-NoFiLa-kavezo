@@ -64,6 +64,10 @@
             const remaining=current.map(t=>({...t,mennyiseg:t.mennyiseg-(tetelek.find(x=>x.termek.id===t.id)?.mennyiseg||0)})).filter(t=>t.mennyiseg>0);
             if (CozyKosar.ment(remaining)) $("kosar-szam").textContent=remaining.reduce((s,t)=>s+t.mennyiseg,0);
             form.reset(); $("penztar-tartalom").hidden=true; $("penztar-siker").hidden=false;
+            fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"})
+                .then(r => r.ok ? r.json() : null)
+                .then(d => { $("rendeles-elozmeny-link").hidden = !d?.user; })
+                .catch(() => {});
             window.scrollTo(0,0);
         } catch(err) { uzenet(err.message || "A rendelést nem sikerült rögzíteni."); gomb.disabled=false; }
     });

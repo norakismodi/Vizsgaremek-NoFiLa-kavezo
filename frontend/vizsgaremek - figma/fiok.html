@@ -76,12 +76,18 @@
                     <input id="reg-jelszo2" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
                     <button type="submit" class="fiok-gomb">REGISZTRÁCIÓ</button>
                 </form>
+                <section class="google-fiok" aria-label="Google-bejelentkezés">
+                    <p class="google-elvalaszto">vagy</p>
+                    <div id="google-gomb"></div>
+                    <p id="google-allapot" class="fiok-demo" role="status">Google-bejelentkezés betöltése…</p>
+                </section>
             </div>
             <div id="fiok-profil" hidden>
                 <h2 id="fiok-udvozles"></h2>
                 <p class="fiok-profil-sor">E-mail-cím: <strong id="fiok-email"></strong></p>
                 <p class="fiok-profil-sor">Felhasználónév: <strong id="fiok-nev"></strong></p>
-                <a href="home.html" class="fiok-gomb">TOVÁBB A VÁSÁRLÁSHOZ</a>
+                <a href="rendelesek.html" class="fiok-gomb">RENDELÉSEIM</a>
+                <a href="home.html" class="fiok-masodlagos">TOVÁBB A VÁSÁRLÁSHOZ</a>
                 <button type="button" id="kijelentkezes" class="fiok-masodlagos">Kijelentkezés</button>
             </div>
             <p id="fiok-uzenet" class="fiok-uzenet" role="status" aria-live="polite" hidden></p>
@@ -122,6 +128,7 @@
     <script src="termekek.js"></script>
     <script src="kereso.js"></script>
     <script src="fiok.js"></script>
+    <script src="google-fiok.js"></script>
     <script src="kosar-kozos.js"></script>
     <script src="kedvencek-kozos.js"></script>
     <script src="termek-oldal.js"></script>

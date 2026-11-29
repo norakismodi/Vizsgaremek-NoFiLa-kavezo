@@ -16,6 +16,9 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent
 COOKIE = "cozy_demo_session"
+GOOGLE_NONCE_COOKIE = "cozy_google_nonce"
+GOOGLE_CLIENT_ID = os.environ.get("COZY_GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_NONCE_TTL = 600
 TTL = 8 * 3600
 ROUNDS = 600_000
 PUBLIC = {".html", ".css", ".js", ".png", ".webp", ".jpg", ".jpeg", ".svg", ".ico"}
@@ -63,6 +66,13 @@ def init():
                 expires INTEGER NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS google_accounts (
+                subject TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL UNIQUE REFERENCES users(id)
+            );
+            CREATE TABLE IF NOT EXISTS google_nonces (
+                nonce_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS demo_orders (
                 number TEXT PRIMARY KEY, request_id TEXT NOT NULL UNIQUE,
                 payload_hash TEXT NOT NULL, user_id INTEGER REFERENCES users(id),
@@ -118,8 +128,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/api/auth/google/config":
+            self.google_config()
+            return
         if path == "/api/auth/me":
             self.json_response(200, {"user": self.user()})
+            return
+        if path == "/api/orders":
+            self.order_history()
             return
         if path.startswith("/api/"):
             self.error(404, "Ismeretlen végpont.")
@@ -139,7 +155,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in {"/api/auth/register", "/api/auth/login", "/api/auth/logout", "/api/orders"}:
+        if path not in {"/api/auth/register", "/api/auth/login", "/api/auth/logout", "/api/auth/google", "/api/orders"}:
             self.error(404, "Ismeretlen végpont.")
             return
         # Csak a helyi, azonos eredetű frontend küldhet módosító kérést.
@@ -181,6 +197,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.error(429, "Túl sok próbálkozás. Próbáld újra egy perc múlva.")
                 return
             queue.append(now)
+        if path == "/api/auth/google":
+            self.google_login(data)
+            return
         email = data.get("email")
         password = data.get("password")
         if not isinstance(email, str) or not isinstance(password, str) or len(password) > 128:
@@ -191,6 +210,88 @@ class Handler(BaseHTTPRequestHandler):
             self.register(data, email, password)
         else:
             self.login(email, password)
+
+    def google_config(self):
+        if not GOOGLE_CLIENT_ID:
+            self.json_response(200, {"enabled": False})
+            return
+        nonce = secrets.token_urlsafe(32)
+        with connection() as db:
+            db.execute("DELETE FROM google_nonces WHERE expires<=?", (int(time.time()),))
+            db.execute("INSERT INTO google_nonces VALUES(?,?)",
+                       (token_hash(nonce), int(time.time()) + GOOGLE_NONCE_TTL))
+        self.json_response(200, {"enabled": True, "client_id": GOOGLE_CLIENT_ID, "nonce": nonce},
+                           f"{GOOGLE_NONCE_COOKIE}={nonce}; Path=/api/auth/google; Max-Age={GOOGLE_NONCE_TTL}; HttpOnly; SameSite=Strict")
+
+    def google_login(self, data):
+        if not GOOGLE_CLIENT_ID:
+            self.error(503, "A Google-bejelentkezés még nincs konfigurálva.")
+            return
+        credential = data.get("credential")
+        if not isinstance(credential, str) or not 20 <= len(credential) <= 7500:
+            self.error(400, "Érvénytelen Google-hitelesítő adat.")
+            return
+        try:
+            jar = SimpleCookie(self.headers.get("Cookie", ""))
+            nonce = jar[GOOGLE_NONCE_COOKIE].value
+        except Exception:
+            self.error(401, "Lejárt a Google-bejelentkezés. Frissítsd az oldalt.")
+            return
+        try:
+            from google.oauth2 import id_token
+            from google.auth.transport import requests as google_requests
+            from google.auth.exceptions import GoogleAuthError
+        except ImportError:
+            self.error(503, "A Google-hitelesítés szerveroldali csomagja hiányzik.")
+            return
+        try:
+            claims = id_token.verify_oauth2_token(credential, google_requests.Request(), GOOGLE_CLIENT_ID)
+        except ValueError:
+            self.error(401, "Érvénytelen vagy lejárt Google-hitelesítés.")
+            return
+        except (GoogleAuthError, OSError):
+            self.error(503, "A Google-hitelesítés jelenleg nem érhető el.")
+            return
+        claim_nonce = claims.get("nonce")
+        subject = claims.get("sub")
+        email = claims.get("email")
+        if (not isinstance(claim_nonce, str) or not hmac.compare_digest(claim_nonce, nonce)
+                or not isinstance(subject, str) or not 1 <= len(subject) <= 255
+                or claims.get("email_verified") is not True
+                or not isinstance(email, str) or len(email) > 254
+                or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email)):
+            self.error(401, "A Google-fiók hitelesítése nem sikerült.")
+            return
+        email = email.strip().lower()
+        with connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            used = db.execute("DELETE FROM google_nonces WHERE nonce_hash=? AND expires>?",
+                              (token_hash(nonce), int(time.time()))).rowcount
+            if not used:
+                self.error(401, "Lejárt a Google-bejelentkezés. Frissítsd az oldalt.")
+                return
+            row = db.execute("SELECT u.* FROM users u JOIN google_accounts g ON g.user_id=u.id WHERE g.subject=?",
+                             (subject,)).fetchone()
+            if not row:
+                # E-mail-egyezés önmagában nem jogosít fel meglévő fiók átvételére.
+                if db.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+                    self.error(409, "Ehhez az e-mailhez már tartozik Cozy Cup fiók. Használd a korábbi bejelentkezési módot.")
+                    return
+                def name(key, fallback):
+                    value = claims.get(key)
+                    return (value.strip()[:80] if isinstance(value, str) else "") or fallback
+                username = "google_" + secrets.token_hex(12)
+                user_id = db.execute("INSERT INTO users(username,firstname,lastname,email,salt,password_hash) VALUES(?,?,?,?,?,?)",
+                    (username, name("given_name", "Cozy"), name("family_name", "Vendég"), email,
+                     secrets.token_bytes(16), secrets.token_bytes(32))).lastrowid
+                db.execute("INSERT INTO google_accounts VALUES(?,?)", (subject, user_id))
+                row = db.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+            token = secrets.token_urlsafe(32)
+            db.execute("DELETE FROM sessions WHERE expires<=? OR token_hash=?",
+                       (int(time.time()), token_hash(self.session_token())))
+            db.execute("INSERT INTO sessions VALUES(?,?,?)",
+                       (token_hash(token), row["id"], int(time.time()) + TTL))
+        self.json_response(200, {"user": public_user(row)}, f"{COOKIE}={token}; Path=/; Max-Age={TTL}; HttpOnly; SameSite=Strict")
 
     def register(self, data, email, password):
         fields = [data.get(k) for k in ("username", "firstname", "lastname")]
@@ -227,6 +328,24 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("INSERT INTO sessions VALUES(?,?,?)", (token_hash(token), row["id"], int(time.time()) + TTL))
         self.json_response(200, {"user": public_user(row)}, f"{COOKIE}={token}; Path=/; Max-Age={TTL}; HttpOnly; SameSite=Strict")
 
+
+    def order_history(self):
+        user = self.user()
+        if not user:
+            self.error(401, "A rendelési előzményekhez jelentkezz be.")
+            return
+        with connection() as db:
+            rows = db.execute("""
+                SELECT number, created_at, items_json, subtotal, shipping, total, payment, status
+                FROM demo_orders WHERE user_id=?
+                ORDER BY created_at DESC, rowid DESC
+            """, (user["id"],)).fetchall()
+        orders = []
+        for row in rows:
+            order = dict(row)
+            order["items"] = json.loads(order.pop("items_json"))
+            orders.append(order)
+        self.json_response(200, {"orders": orders})
 
     def place_order(self, data):
         # A kliens csak azonosítókat és mennyiségeket ad meg; árakat nem fogadunk el.

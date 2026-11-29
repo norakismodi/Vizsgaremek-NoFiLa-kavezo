@@ -25,3 +25,23 @@ A meglévő Spring Boot backend_nora ág regisztrációs végpontja ettől elté
 - Csak kitalált tesztadatok használhatók. Nincs valódi fizetés, kiszállítás vagy e-mail küldés.
 - A végleges Spring Boot integrációhoz külön rendelési végpont, hitelesített felhasználói jogosultságok és adatbázis-tranzakciós készletkezelés szükséges.
 - A backend módosítása után indítsd újra a helyi Python demókiszolgálót.
+
+## Rendelési előzmények
+- GET /api/orders: hitelesített munkamenet szükséges, nélküle 401.
+- 200: {orders:[{number,created_at,items:[{id,name,quantity,price}],subtotal,shipping,total,payment,status}]}.
+- A created_at Unix-időbélyeg másodpercben; a lista legújabb rendeléssel kezdődik.
+- A szerver kizárólag a munkamenet felhasználójához tartozó rendeléseket adja vissza; vendégrendelés és kapcsolattartási adatok nem jelennek meg.
+- Elérés: Fiókom → Rendeléseim. A sikeres tesztrendelés után is elérhető bejelentkezett vásárlónak.
+- A végleges backendnek ezt a szerződést vagy a hozzá egyeztetett frontend-adaptert kell biztosítania.
+
+## Google-fiókos bejelentkezés (helyi demó)
+A Google Identity Services hivatalos gombja ID tokent ad; a szerver a Google Auth könyvtárral ellenőrzi az aláírást, a kibocsátót, a közönséget és lejáratot, valamint az egyszer használható nonce-ot és az ellenőrzött e-mailt. A Google sub azonosítóhoz külön fiókkapcsolat tartozik; meglévő jelszavas fiókot nem kapcsolunk össze automatikusan e-mail alapján. Nem tárolunk Google ID tokent vagy Google jelszót.
+1. Google Cloud Console → Google Auth Platform → Clients → Create client → Web application.
+2. Authorized JavaScript origins: http://127.0.0.1:8765 (opcionálisan http://localhost:8765). A felugró ID-token callbackhez nem szükséges redirect URI.
+3. A nyilvános OAuth Client ID-t állítsd be a szerver indításakor (a Client Secret nem szükséges):
+   COZY_GOOGLE_CLIENT_ID='SAJAT_CLIENT_ID.apps.googleusercontent.com' python3 fiok_demo.py
+4. Ha szükséges, külön Python virtuális környezetben telepítsd: pip install google-auth requests. Konfiguráld a Google Auth Platform Branding/Audience beállításait; az alkalmazás és a fiók szabályai szerint engedélyezett tesztfelhasználóval próbáld ki.
+5. Nyisd meg a fiókoldalt HTTP-n. A Google-gomb csak érvényes konfiguráció esetén jelenik meg.
+- GET /api/auth/google/config: {enabled,client_id,nonce} (ha konfigurált).
+- POST /api/auth/google: {credential}; siker esetén a meglévő {user:...} válasz és HttpOnly Cozy Cup munkamenet.
+- A Spring Boot végleges backendhez ugyanezt a token-ellenőrzést és fiókazonosítást kell implementálni. A helyi demó nem éles szerver.

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendeléseim – Cozy Cup</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="elso">
+        <p>INGYENES SZÁLLÍTÁS 15 000 FT-TÓL</p>
+    </div>
+
+    <header class="header">
+        <a class="logo" href="home.html" aria-label="Cozy Cup – Főoldal">
+            <span class="logoikon">☕</span>
+            <span class="logotext">COZY CUP</span>
+        </a>
+
+        <nav class="menu">
+            <a href="home.html">FŐOLDAL</a>
+            <a href="kavek.html">KÁVÉK</a>
+            <a href="matchashop.html">MATCHA</a>
+            <a href="kakao.html">KAKAÓ</a>
+            <a href="kiegeszitok.html">KIEGÉSZÍTŐK</a>
+            <a href="receptek.html">RECEPTEK</a>
+            <a href="rolunk.html">RÓLUNK</a>
+        </nav>
+
+        <div class="ikonok">
+        <button type="button" id="globalis-kereso-gomb" class="ikon" aria-label="Termékkereső" aria-expanded="false" aria-controls="globalis-kereso">⌕</button>
+        <a href="kedvencek.html" id="kedvenc-ikon" class="ikon" aria-label="Kedvenceim" title="Kedvenceim"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span id="kedvenc-szam">0</span></a>
+        <a href="fiok.html" id="fiok-ikon" class="ikon" aria-label="Bejelentkezés / regisztráció" title="Fiókom"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></a>
+        <a href="kosar.html" class="ikon kosar-ikon" aria-label="Kosár">
+            🛒
+            <span id="kosar-szam">0</span>
+        </a>
+
+
+    </div>
+    </header>
+
+    <main class="penztar-oldal rendeles-oldal">
+        <nav class="termek-utvonal" aria-label="Navigációs útvonal"><a href="home.html">Főoldal</a> / <a href="fiok.html">Fiókom</a> / Rendeléseim</nav>
+        <h1>Rendelési előzmények</h1>
+        <p class="penztar-bevezeto">Itt megtalálod a Cozy Cup fiókoddal leadott rendeléseidet.</p>
+        <p class="penztar-demo">Vizsgaremek – tesztüzem. A rendelések nem járnak valódi fizetéssel vagy kiszállítással.</p>
+        <p id="rendeles-allapot" class="fiok-uzenet" role="status" aria-live="polite">Rendelések betöltése…</p>
+        <section id="rendeles-vendeg" class="penztar-doboz rendeles-ures" hidden>
+            <h2>Jelentkezz be a fiókodba!</h2>
+            <p>A rendelési előzményeket csak bejelentkezve tekintheted meg.</p>
+            <a href="fiok.html" class="fiok-gomb">BEJELENTKEZÉS</a>
+        </section>
+        <section id="rendeles-ures" class="penztar-doboz rendeles-ures" hidden>
+            <h2>Még nincs rendelésed</h2>
+            <p>A fiókoddal leadott első rendelésed itt fog megjelenni.</p>
+            <a href="home.html" class="fiok-gomb">IRÁNY A WEBSHOP</a>
+        </section>
+        <button type="button" id="rendeles-ujra" class="fiok-masodlagos" hidden>Újrapróbálkozás</button>
+        <div id="rendeles-lista" class="rendeles-lista" aria-label="Korábbi rendelések"></div>
+        <p class="penztar-apro">A vendégként leadott rendelések nem kapcsolódnak a fiókodhoz.</p>
+        <a href="fiok.html" class="vasarlas-folytatasa">← Vissza a fiókomhoz</a>
+    </main>
+    <footer class="footer">
+        <div class="footer-elem">
+            <span class="footer-ikon">🚚</span>
+            <div class="footer-szoveg">
+                <h3>Gyors szállítás</h3>
+                <p>1-2 munkanap</p>
+            </div>
+        </div>
+        <div class="footer-elem">
+            <span class="footer-ikon">🛡</span>
+            <div class="footer-szoveg">
+                <h3>Biztonságos fizetés</h3>
+                <p>Bankkártya, utánvét</p>
+            </div>
+        </div>
+        <div class="footer-elem">
+            <span class="footer-ikon">☕</span>
+            <div class="footer-szoveg">
+                <h3>Minőségi termékek</h3>
+                <p>Válogatott prémium termékek</p>
+            </div>
+        </div>
+        <div class="footer-elem">
+            <span class="footer-ikon">🎁</span>
+            <div class="footer-szoveg">
+                <h3>Rendszeres akciók</h3>
+                <p>Iratkozz fel a hírlevelünkre</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="termekek.js"></script>
+    <script src="kereso.js"></script>
+    <script src="fiok.js"></script>
+    <script src="kosar-kozos.js"></script>
+    <script src="kedvencek-kozos.js"></script>
+    <script src="termek-oldal.js"></script>
+    <script src="rendelesek.js"></script>
+</body>
+</html>
