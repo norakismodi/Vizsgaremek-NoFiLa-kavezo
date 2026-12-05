@@ -33,11 +33,11 @@
     $("penztar-vegosszeg").textContent=penz(osszeg+dij);
     $("penztar-szallitas-info").textContent=dij ? "Még "+penz(15000-osszeg)+" az ingyenes szállításig." : "Elérted az ingyenes szállítást!";
     if (!["http:","https:"].includes(location.protocol)) {
-        uzenet("A tesztrendeléshez indítsd el a fiok_demo.py kiszolgálót, majd nyisd meg a http://127.0.0.1:8765 címet.");
+        uzenet("A tesztrendeléshez indítsd el a Spring Boot kiszolgálót, majd nyisd meg a http://127.0.0.1:8080 címet.");
         $("rendeles-gomb").disabled=true; return;
     }
     fetch("/api/auth/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{
-        if (!d?.user) return;
+        if (!d?.user) { $("rendeles-gomb").disabled=true; return; }
         for (const k of ["firstname","lastname","email"]) if (!form.elements[k].value) form.elements[k].value=d.user[k]||"";
         $("penztar-fiok-info").textContent="Bejelentkezve – a fiókod adatait előre kitöltöttük.";
     }).catch(()=>{});
@@ -56,13 +56,13 @@
         try {
             const r=await fetch("/api/orders",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(adat)});
             const d=await r.json().catch(()=>null);
-            if (!r.ok || !d?.order) throw new Error(d?.error || "A rendelési API nem elérhető. Ellenőrizd a helyi kiszolgálót.");
+            if (r.status===401) throw new Error("A rendeléshez jelentkezz be a Fiókom oldalon.");
+            if (!r.ok || !d?.order) throw new Error(d?.error || d?.message || "A rendelési API nem elérhető. Ellenőrizd a helyi kiszolgálót.");
             $("rendeles-szam").textContent=d.order.number;
             $("rendeles-osszeg").textContent=penz(d.order.total);
             $("rendeles-fizetes").textContent=d.order.payment==="cod"?"Utánvét (demó)":"Bankkártya (demó)";
-            const current=CozyKosar.beolvas();
-            const remaining=current.map(t=>({...t,mennyiseg:t.mennyiseg-(tetelek.find(x=>x.termek.id===t.id)?.mennyiseg||0)})).filter(t=>t.mennyiseg>0);
-            if (CozyKosar.ment(remaining)) $("kosar-szam").textContent=remaining.reduce((s,t)=>s+t.mennyiseg,0);
+            await CozyState.reload();
+            $("kosar-szam").textContent=CozyKosar.beolvas().reduce((s,t)=>s+t.mennyiseg,0);
             form.reset(); $("penztar-tartalom").hidden=true; $("penztar-siker").hidden=false;
             fetch("/api/auth/me", {credentials:"same-origin", cache:"no-store"})
                 .then(r => r.ok ? r.json() : null)

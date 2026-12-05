@@ -23,7 +23,7 @@
         const cim = elem("div");
         cim.append(elem("h2", o.number), elem("p", datum(o.created_at), "rendeles-datum"));
         const statusz = {demo_received:"Tesztrendelés rögzítve", pending:"Feldolgozás alatt", shipped:"Kiszállítás alatt", delivered:"Kézbesítve", cancelled:"Törölve"};
-        fej.append(cim, elem("span", statusz[o.status] || "Ismeretlen állapot", "rendeles-statusz"));
+        fej.append(cim, elem("span", statusz[o.status] || o.status || "Ismeretlen állapot", "rendeles-statusz"));
         const info = elem("div", undefined, "rendeles-osszegzes");
         info.append(elem("p", "Fizetés: " + ({cod:"Utánvét (demó)",card_demo:"Bankkártya (demó)"}[o.payment] || "Ismeretlen")), elem("p", "Végösszeg: " + penz(o.total)));
         const resz = elem("details", undefined, "rendeles-reszletek");
@@ -49,7 +49,7 @@
         allapot.classList.remove("fiok-hiba");
         allapot.textContent = "Rendelések betöltése…";
         try {
-            if (!["http:","https:"].includes(location.protocol)) throw new Error("Indítsd el a fiok_demo.py kiszolgálót, és nyisd meg a http://127.0.0.1:8765 címet.");
+            if (!["http:","https:"].includes(location.protocol)) throw new Error("Indítsd el a Spring Boot kiszolgálót, és nyisd meg a http://127.0.0.1:8080 címet.");
             const r = await fetch("/api/orders", {credentials:"same-origin",cache:"no-store"});
             if (r.status === 401) {
                 allapot.hidden = true;
@@ -57,7 +57,7 @@
                 return;
             }
             const d = await r.json().catch(() => null);
-            if (!r.ok || !Array.isArray(d?.orders)) throw new Error(d?.error || "A rendelési API nem elérhető. Ellenőrizd a helyi kiszolgálót.");
+            if (!r.ok || !Array.isArray(d?.orders)) throw new Error(d?.error || d?.message || "A rendelési API nem elérhető. Ellenőrizd a helyi kiszolgálót.");
             const cards = d.orders.map(kartya);
             lista.replaceChildren(...cards);
             allapot.hidden = true;

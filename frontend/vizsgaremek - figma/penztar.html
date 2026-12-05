@@ -48,7 +48,7 @@
         <div id="penztar-tartalom" class="penztar-racs" hidden>
             <form id="penztar-urlap" class="penztar-doboz">
                 <h2>1. Kapcsolattartási adatok</h2>
-                <p id="penztar-fiok-info">Vendégként is rendelhetsz. <a href="fiok.html">Bejelentkezés</a></p>
+                <p id="penztar-fiok-info">A rendelés leadásához bejelentkezés szükséges. <a href="fiok.html">Bejelentkezés</a></p>
                 <div class="penztar-mezok">
                     <label>Vezetéknév<input name="lastname" autocomplete="family-name" required maxlength="80"></label>
                     <label>Keresztnév<input name="firstname" autocomplete="given-name" required maxlength="80"></label>
@@ -83,7 +83,7 @@
         </div>
         <section id="penztar-siker" class="penztar-doboz penztar-siker" hidden>
             <span aria-hidden="true" class="penztar-pipa">✓</span><h2>Sikeres tesztrendelés!</h2>
-            <p>A rendelésedet a helyi demóadatbázisban rögzítettük.</p>
+            <p>A rendelésedet a Cozy Cup MySQL-adatbázisában rögzítettük.</p>
             <p>Rendelésszám: <strong id="rendeles-szam"></strong></p>
             <p>Végösszeg: <strong id="rendeles-osszeg"></strong></p>
             <p>Fizetési mód: <strong id="rendeles-fizetes"></strong></p>
@@ -129,10 +129,7 @@
     </footer>
 
     <script src="termekek.js"></script>
-    <script src="kereso.js"></script>
-    <script src="fiok.js"></script>
-    <script src="kosar-kozos.js"></script>
-    <script src="kedvencek-kozos.js"></script>
-    <script src="penztar.js"></script>
+    <script src="storefront-state.js"></script>
+    <script src="storefront-bootstrap.js" data-scripts="kereso.js fiok.js kosar-kozos.js kedvencek-kozos.js penztar.js"></script>
 </body>
 </html>

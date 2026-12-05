@@ -15,7 +15,7 @@ const CozyFiok = (() => {
     }
     async function keres(ut, adat) {
         if (!["http:", "https:"].includes(location.protocol)) {
-            throw new Error("A fiók használatához indítsd el a helyi kiszolgálót: python3 fiok_demo.py, majd nyisd meg a http://127.0.0.1:8765 címet.");
+            throw new Error("A fiók használatához indítsd el a Spring Boot szervert, majd nyisd meg a http://127.0.0.1:8080 címet.");
         }
         let valasz;
         try {
@@ -30,7 +30,7 @@ const CozyFiok = (() => {
         }
         const eredmeny = await valasz.json().catch(() => null);
         if (!eredmeny) throw new Error("A fiókkiszolgáló nem elérhető ezen a címen.");
-        if (!valasz.ok) throw new Error(eredmeny.error || "A művelet nem sikerült.");
+        if (!valasz.ok) throw new Error(eredmeny.error || eredmeny.message || "A művelet nem sikerült.");
         return eredmeny;
     }
     function frissit(felhasznalo) {
@@ -75,6 +75,7 @@ const CozyFiok = (() => {
             } else {
                 frissit(eredmeny.user);
                 jelzes("Sikeres bejelentkezés!");
+                location.reload();
             }
         } catch (hiba) {
             jelzes(hiba.message, true);
@@ -94,6 +95,7 @@ const CozyFiok = (() => {
                 frissit(null);
                 valt(false);
                 jelzes("Sikeresen kijelentkeztél.");
+                location.reload();
             } catch (hiba) { jelzes(hiba.message, true); }
             finally { document.getElementById("kijelentkezes").disabled = false; }
         });

@@ -63,11 +63,11 @@
                 <form id="regisztracio-urlap" hidden>
                     <h2>Hozd létre a fiókodat</h2>
                     <div class="fiok-nevek">
-                        <div><label for="vezeteknev">Vezetéknév</label><input id="vezeteknev" name="lastname" autocomplete="family-name" required maxlength="80"></div>
-                        <div><label for="keresztnev">Keresztnév</label><input id="keresztnev" name="firstname" autocomplete="given-name" required maxlength="80"></div>
+                        <div><label for="vezeteknev">Vezetéknév</label><input id="vezeteknev" name="lastname" autocomplete="family-name" required maxlength="50"></div>
+                        <div><label for="keresztnev">Keresztnév</label><input id="keresztnev" name="firstname" autocomplete="given-name" required maxlength="50"></div>
                     </div>
                     <label for="felhasznalonev">Felhasználónév</label>
-                    <input id="felhasznalonev" name="username" autocomplete="username" required minlength="3" maxlength="60">
+                    <input id="felhasznalonev" name="username" autocomplete="username" required minlength="3" maxlength="50">
                     <label for="reg-email">E-mail-cím</label>
                     <input id="reg-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="pelda@email.hu">
                     <label for="reg-jelszo">Jelszó (legalább 12 karakter)</label>
@@ -126,12 +126,7 @@
     </footer>
 
     <script src="termekek.js"></script>
-    <script src="kereso.js"></script>
-    <script src="fiok.js"></script>
-    <script src="google-fiok.js"></script>
-    <script src="kosar-kozos.js"></script>
-    <script src="kedvencek-kozos.js"></script>
-    <script src="termek-oldal.js"></script>
-    <script src="script.js"></script>
+    <script src="storefront-state.js"></script>
+    <script src="storefront-bootstrap.js" data-scripts="kereso.js fiok.js google-fiok.js kosar-kozos.js kedvencek-kozos.js termek-oldal.js script.js"></script>
 </body>
 </html>

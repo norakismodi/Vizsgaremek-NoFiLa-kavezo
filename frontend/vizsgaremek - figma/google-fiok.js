@@ -32,7 +32,7 @@
             const r = await fetch("/api/auth/google/config", {credentials:"same-origin",cache:"no-store"});
             const d = await r.json().catch(()=>null);
             if (!r.ok || !d) throw new Error("A Google-bejelentkezés konfigurációja nem elérhető.");
-            if (!d.enabled) { message("A Google-bejelentkezés még nincs beállítva (OAuth Client ID szükséges)."); return; }
+            if (!d.enabled) { message("A Google-bejelentkezés ebben az integrált változatban még nem érhető el."); return; }
             await load();
             google.accounts.id.initialize({client_id:d.client_id, nonce:d.nonce, callback:login, auto_select:false});
             const width = Math.min(400, Math.max(200, Math.floor(target.getBoundingClientRect().width || 300)));

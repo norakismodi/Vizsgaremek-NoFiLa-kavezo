@@ -1,15 +1,10 @@
-// Kedvencek: csak termékazonosítók, böngészőnként tárolva.
+// Vendégként helyi, fiókkal adatbázisban tárolt kedvencek.
 const CozyKedvencek = (() => {
     const kulcs = "cozyKedvencek";
     const katalogus = Object.values(CozyTermekek).flat();
     const termekek = new Map(katalogus.map(t => [t.id,t]));
     const svg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>';
-    function beolvas() {
-        try {
-            const a = JSON.parse(localStorage.getItem(kulcs));
-            return Array.isArray(a) ? [...new Set(a.filter(id => Number.isInteger(id) && termekek.has(id)))] : [];
-        } catch { return []; }
-    }
+    function beolvas() { return CozyState.read("favorites"); }
     const jelzes = document.createElement("p");
     jelzes.className = "kedvenc-ertesites";
     jelzes.setAttribute("role","status");
@@ -40,12 +35,16 @@ const CozyKedvencek = (() => {
         document.querySelectorAll("[data-kedvenc-id]").forEach(g => gombFrissit(g,ids));
         document.dispatchEvent(new CustomEvent("cozy:kedvencek"));
     }
-    function valt(id) {
+    let mentes=false;
+    async function valt(id) {
+        if(mentes)return;
+        mentes=true;
         const ids = beolvas();
         const aktiv = ids.includes(id);
         const uj = aktiv ? ids.filter(x=>x!==id) : [...ids,id];
-        try { localStorage.setItem(kulcs,JSON.stringify(uj)); }
-        catch { ertesit("A kedvencek mentése nem sikerült. Ellenőrizd a böngésző tárhelyét."); return; }
+        try { await CozyState.save("favorites",uj); }
+        catch(e) { ertesit(e.message||"A kedvencek mentése nem sikerült."); return; }
+        finally { mentes=false; }
         frissit();
         ertesit(aktiv ? "Eltávolítva a kedvencekből." : "Hozzáadva a kedvencekhez!");
     }

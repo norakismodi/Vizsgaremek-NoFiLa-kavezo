@@ -10,13 +10,19 @@ function penzFormazas(osszeg) {
 
 }
 
-function kosarMentese() {
-    CozyKosar.ment(kosar);
+let mentesFolyamatban=false;
+async function kosarMentese() {
+    mentesFolyamatban=true;
+    document.querySelectorAll("#kosar-lista button,.penztar-gomb").forEach(b=>b.disabled=true);
+    await CozyKosar.ment(kosar);
+    kosar=CozyKosar.beolvas();
+    mentesFolyamatban=false;
     kosarMegjelenitese();
 
 }
 
 function mennyisegModositas(id, valtozas) {
+    if(mentesFolyamatban)return;
     const termek = kosar.find(
         elem => String(elem.id) === String(id)
     );
@@ -40,6 +46,7 @@ function mennyisegModositas(id, valtozas) {
 
 
 function termekTorles(id) {
+    if(mentesFolyamatban)return;
 
     kosar = kosar.filter(
         elem => String(elem.id) !== String(id)
@@ -160,7 +167,7 @@ function kosarMegjelenitese() {
 
     reszosszegElem.textContent = penzFormazas(osszeg);
 
-    vegosszegElem.textContent = penzFormazas(osszeg);
+    vegosszegElem.textContent = penzFormazas(osszeg+(kosar.length&&osszeg<15000?1490:0));
     const penztarGomb = document.querySelector(".penztar-gomb");
     penztarGomb.disabled = !kosar.length;
     const szallitas = document.getElementById("kosar-szallitas");
@@ -182,4 +189,4 @@ function kosarMegjelenitese() {
 
 kosarMegjelenitese();
 
-document.querySelector(".penztar-gomb").addEventListener("click", () => { if (kosar.length) location.href = "penztar.html"; });
+document.querySelector(".penztar-gomb").addEventListener("click", () => { if (!mentesFolyamatban && kosar.length) location.href = "penztar.html"; });

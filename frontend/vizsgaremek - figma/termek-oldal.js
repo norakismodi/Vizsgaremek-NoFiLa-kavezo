@@ -35,7 +35,7 @@ const CozyTermekOldal = (() => {
         const szamlalo = document.getElementById("kosar-szam");
         if (szamlalo) szamlalo.textContent = CozyKosar.beolvas().reduce((sum, t) => sum + t.mennyiseg, 0);
     }
-    function kosarba(termek, db) {
+    async function kosarba(termek, db) {
         if (!Number.isInteger(db) || db < 1 || db > 99) return false;
         const kosar = CozyKosar.beolvas();
         const letezo = kosar.find(t => t.id === termek.id);
@@ -43,12 +43,16 @@ const CozyTermekOldal = (() => {
             if (!Number.isSafeInteger(letezo.mennyiseg + db)) return false;
             letezo.mennyiseg += db;
         } else kosar.push({ ...termek, mennyiseg: db });
-        if (!CozyKosar.ment(kosar)) return false;
+        if (!(await CozyKosar.ment(kosar))) return false;
         kosarFrissites();
         return true;
     }
-    function allapot(hely, termek, db) {
-        const siker = kosarba(termek, db);
+    let kosarFoglalt=false;
+    async function allapot(hely, termek, db) {
+        if(kosarFoglalt)return;
+        kosarFoglalt=true;
+        const siker = await kosarba(termek, db);
+        kosarFoglalt=false;
         hely.replaceChildren();
         hely.classList.toggle("termek-hiba", !siker);
         if (siker) {
