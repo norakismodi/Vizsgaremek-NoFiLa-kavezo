@@ -1977,3 +1977,15 @@ body{
 .google-elvalaszto::before, .google-elvalaszto::after { content: ""; height: 1px; flex: 1; background: #C9AC91; }
 #google-gomb { display: flex; justify-content: center; min-width: 0; }
 .google-fiok .fiok-demo { margin: 10px 0 0; }
+
+/* Kuponkód a kosárban */
+.kupon-urlap { margin: 18px 0; display: grid; gap: 8px; }
+.kupon-urlap label { font-weight: 600; }
+.kupon-mezok { display: flex; flex-wrap: wrap; gap: 8px; }
+.kupon-mezok input { flex: 1 1 120px; min-width: 0; padding: 10px; border: 1px solid #b7a89c; border-radius: 6px; font: inherit; }
+.kupon-urlap button { background: #5b3a29; color: white; border: 0; border-radius: 6px; padding: 10px; font: inherit; cursor: pointer; }
+.kupon-urlap button:disabled { opacity: .5; cursor: default; }
+#kupon-torles { justify-self: start; background: transparent; color: #5b3a29; text-decoration: underline; padding: 4px 0; }
+#kupon-uzenet { margin: 0; font-size: .9rem; color: #386443; }
+#kupon-uzenet.kupon-hiba { color: #8c2929; }
+#kupon-sor[hidden], #penztar-kupon-sor[hidden], #kupon-torles[hidden] { display: none; }

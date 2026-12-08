@@ -17,5 +17,7 @@ public class BagResponse {
     private Integer userId;
     private String couponCode;
     private List<BagItemResponse> items;
+    private BigDecimal subtotal;
+    private BigDecimal discount;
     private BigDecimal total;
 }

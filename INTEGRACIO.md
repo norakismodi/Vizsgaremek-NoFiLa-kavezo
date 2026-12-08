@@ -29,10 +29,15 @@ A külön MariaDB-példány helye: `~/.local/share/cozy-cup-integration`, port 3
 | GET | /api/storefront/state | Saját kosár és kedvencek |
 | PUT | /api/storefront/cart | Kosár mentése |
 | PUT | /api/storefront/favorites | Kedvencek mentése |
+| GET | /api/coupons/{code} | Kupon ellenőrzése és kedvezményszázalék |
 | POST | /api/orders | Tesztrendelés, szerveroldali ár, készletcsökkentés |
 | GET | /api/orders | Saját rendelési előzmények |
 
 A vendég kosara és kedvencei a böngészőben maradnak; belépés után átkerülnek a fiókba. A rendeléshez belépés szükséges. A rendelés egyetlen tranzakcióban rögzíti a tételeket és csökkenti a készletet, a megismételt kérés azonos rendelést ad vissza. A kedvencekhez új kapcsolótábla, a rendeléshez szállítási és demófizetési mezők kerültek az integrációs sémába.
+
+## Kuponok
+
+Tesztkódok: COZY (10%), MATCHA (15%), COFFEE (20%). Csak angol ábécébeli betűk, kis- és nagybetű egyaránt elfogadott. Egyszerre egy kód használható, többször beváltható. A kosárban beváltott kód az aktuális böngészőlap munkamenetében megmarad. A pénztár a coupon_code mezőt küldi; a szerver az adatbázis áraiból, egész forintra kerekítve számítja a kedvezményt, a szállítási díj nem változik. A 15 000 Ft-os ingyenes szállítási határ a kedvezmény előtti részösszegre vonatkozik. A kód a rendelésben mentésre kerül. A kódlista a CouponService osztályban módosítható.
 
 ## Ellenőrzés
 

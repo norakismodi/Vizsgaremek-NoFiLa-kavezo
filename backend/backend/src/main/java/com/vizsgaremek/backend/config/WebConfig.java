@@ -23,7 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
                     if ((method.equals("POST")||method.equals("PUT")||method.equals("PATCH")) && (type==null||!type.toLowerCase(java.util.Locale.ROOT).startsWith("application/json"))) return deny(res,415,"JSON kérés szükséges.");
                 }
                 if (path.equals("/api/auth/register") || path.equals("/api/auth/login") || path.equals("/api/auth/me") || path.equals("/api/auth/logout") || path.equals("/api/auth/google/config") ||
-                    (read && (path.equals("/api/products") || path.startsWith("/api/products/") || path.equals("/api/categories") || path.startsWith("/api/categories/")))) return true;
+                    (read && (path.startsWith("/api/coupons/") || path.equals("/api/products") || path.startsWith("/api/products/") || path.equals("/api/categories") || path.startsWith("/api/categories/")))) return true;
                 HttpSession session=req.getSession(false);
                 Integer id=session==null?null:(Integer)session.getAttribute("userId");
                 if(id==null) return deny(res,401,"Jelentkezz be.");

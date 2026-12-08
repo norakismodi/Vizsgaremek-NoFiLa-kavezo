@@ -83,7 +83,7 @@ public class BagService {
     @Transactional
     public BagResponse applyCoupon(Integer userId, ApplyCouponRequest request) {
         Bag bag = getOrCreateBag(userId);
-        bag.setCouponCode(request.getCouponCode());
+        bag.setCouponCode(CouponService.normalize(request.getCouponCode()));
         bagRepository.save(bag);
         return toResponseDto(bag);
     }
@@ -141,12 +141,15 @@ public class BagService {
                 .map(BagItemResponse::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        BigDecimal discount = CouponService.discount(total, bag.getCouponCode());
         return BagResponse.builder()
                 .id(bag.getId())
                 .userId(bag.getUserId())
                 .couponCode(bag.getCouponCode())
                 .items(itemResponses)
-                .total(total)
+                .subtotal(total)
+                .discount(discount)
+                .total(total.subtract(discount))
                 .build();
     }
 }

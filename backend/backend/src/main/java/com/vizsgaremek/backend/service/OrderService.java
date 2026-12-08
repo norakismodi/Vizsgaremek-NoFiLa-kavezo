@@ -69,7 +69,7 @@ public class OrderService {
         Order order = orderRepository.save(Order.builder()
                 .userId(userId)
                 .status(STATUS_PENDING)
-                .totalPrice(total)
+                .totalPrice(total.subtract(CouponService.discount(total, bag.getCouponCode())))
                 .couponCode(bag.getCouponCode())
                 .isDeleted(false)
                 .build());

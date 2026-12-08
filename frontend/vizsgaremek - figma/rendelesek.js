@@ -36,7 +36,9 @@
             row.append(img, elem("span", t.name + " · " + t.quantity + " db × " + penz(t.price)), elem("strong", penz(t.price*t.quantity)));
             resz.append(row);
         }
-        resz.append(sor("Részösszeg", penz(o.subtotal)), sor("Szállítás", o.shipping ? penz(o.shipping) : "Ingyenes"), sor("Végösszeg", penz(o.total)));
+        resz.append(sor("Részösszeg", penz(o.subtotal)));
+        if (o.coupon_code && o.discount > 0) resz.append(sor("Kupon: " + o.coupon_code, "−" + penz(o.discount)));
+        resz.append(sor("Szállítás", o.shipping ? penz(o.shipping) : "Ingyenes"), sor("Végösszeg", penz(o.total)));
         card.append(fej, info, resz);
         return card;
     }

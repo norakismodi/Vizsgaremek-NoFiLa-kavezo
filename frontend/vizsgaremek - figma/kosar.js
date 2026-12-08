@@ -10,6 +10,27 @@ function penzFormazas(osszeg) {
 
 }
 
+let kupon = null, kuponEllenorzes = false;
+const kuponInput = document.getElementById("kuponkod");
+const kuponUzenet = document.getElementById("kupon-uzenet");
+async function kuponBevaltasa(code, visszaallitas = false) {
+    kuponEllenorzes = true;
+    kosarMegjelenitese();
+    try {
+        kupon = await CozyKupon.validate(code);
+        CozyKupon.save(kupon.code);
+        kuponInput.value = kupon.code;
+        kuponUzenet.textContent = kupon.code + " – " + kupon.percent + "% kedvezmény.";
+        kuponUzenet.classList.remove("kupon-hiba");
+    } catch (e) {
+        if (visszaallitas) { CozyKupon.clear(); kuponInput.value = ""; }
+        kuponUzenet.textContent = e.message || "A kupon ellenőrzése nem sikerült.";
+        kuponUzenet.classList.add("kupon-hiba");
+    } finally {
+        kuponEllenorzes = false;
+        kosarMegjelenitese();
+    }
+}
 let mentesFolyamatban=false;
 async function kosarMentese() {
     mentesFolyamatban=true;
@@ -167,9 +188,16 @@ function kosarMegjelenitese() {
 
     reszosszegElem.textContent = penzFormazas(osszeg);
 
-    vegosszegElem.textContent = penzFormazas(osszeg+(kosar.length&&osszeg<15000?1490:0));
+    const kedvezmeny = CozyKupon.discount(osszeg, kupon);
+    document.getElementById("kupon-sor").hidden = !kupon;
+    document.getElementById("kupon-kedvezmeny").textContent = "−" + penzFormazas(kedvezmeny);
+    document.getElementById("kupon-torles").hidden = !kupon;
+    document.getElementById("kupon-torles").disabled = kuponEllenorzes;
+    document.getElementById("kupon-bevaltas").disabled = kuponEllenorzes || !kosar.length;
+    kuponInput.disabled = kuponEllenorzes || !kosar.length;
+    vegosszegElem.textContent = penzFormazas(osszeg-kedvezmeny+(kosar.length&&osszeg<15000?1490:0));
     const penztarGomb = document.querySelector(".penztar-gomb");
-    penztarGomb.disabled = !kosar.length;
+    penztarGomb.disabled = !kosar.length || kuponEllenorzes || mentesFolyamatban;
     const szallitas = document.getElementById("kosar-szallitas");
     const info = document.getElementById("kosar-szallitas-info");
     szallitas.textContent = !kosar.length ? "–" : osszeg >= 15000 ? "Ingyenes" : penzFormazas(1490);
@@ -188,5 +216,17 @@ function kosarMegjelenitese() {
 }
 
 kosarMegjelenitese();
+document.getElementById("kupon-urlap").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!kuponEllenorzes && kosar.length) kuponBevaltasa(kuponInput.value);
+});
+document.getElementById("kupon-torles").addEventListener("click", () => {
+    kupon = null; CozyKupon.clear(); kuponInput.value = "";
+    kuponUzenet.textContent = ""; kosarMegjelenitese();
+});
+if (CozyKupon.read() && kosar.length) {
+    kuponBevaltasa(CozyKupon.read(), true);
+}
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
 document.querySelector(".penztar-gomb").addEventListener("click", () => { if (!mentesFolyamatban && kosar.length) location.href = "penztar.html"; });
