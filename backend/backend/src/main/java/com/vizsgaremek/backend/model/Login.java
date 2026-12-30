@@ -22,6 +22,6 @@ public class Login {
     @Column(name = "password", nullable = false, length = 255)
     private String password;
 
-    @Column(name = "emlekezz_ram", nullable = false, columnDefinition = "TINYINT")
-    private Boolean emlekezzRam;
+    @Column(name = "felhn", nullable = false, columnDefinition = "TINYINT")
+    private Boolean felhn;
 }

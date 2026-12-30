@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: jdbc:mysql://localhost:3306/vizsgaremek_nofila?useUnicode=true&characterEncoding=utf8&serverTimezone=Europe/Budapest
-    username: root
-    password: root
+    username: Yofii
+    password: Nononono2007
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
